@@ -1,5 +1,6 @@
 package org.example.simpleservicebackend.app.controller;
 
+import org.example.simpleservicebackend.app.exception.InvalidTokenException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,9 +16,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException exception) {
         HttpStatus status = "User with this email already exists".equals(exception.getMessage())
                 ? HttpStatus.CONFLICT
+                : "Refresh token is invalid or expired".equals(exception.getMessage())
+                ? HttpStatus.UNAUTHORIZED
                 : HttpStatus.UNAUTHORIZED;
 
         return ResponseEntity.status(status)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidToken(InvalidTokenException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", exception.getMessage()));
     }
 
