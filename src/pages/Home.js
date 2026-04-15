@@ -1,4 +1,7 @@
 import { useNavigate } from "react-router-dom"
+import Header from "../components/Header"
+import Footer from "../components/Footer"
+import "./Home.css"
 
 export default function Home() {
   const navigate = useNavigate()
@@ -10,15 +13,14 @@ export default function Home() {
   }
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h2>Home</h2>
-        <p className="subtitle">Welcome, {user?.email}</p>
+    <div className="page">
+      <Header />
 
-        <button className="auth-button" onClick={handleLogout}>
-          Logout
-        </button>
-      </div>
+      <main className="main">
+        <h1>Coming soon...</h1>
+      </main>
+
+      <Footer />
     </div>
   )
 }

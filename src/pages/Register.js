@@ -17,7 +17,7 @@ export default function Register() {
     <div className="auth-container">
       <div className="auth-card">
         <h2>Create account</h2>
-        <p className="subtitle">Start</p>
+        <p className="subtitle">Start your experience!</p>
 
         <input
           className="auth-input"
