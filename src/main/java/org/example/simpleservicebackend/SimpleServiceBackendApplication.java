@@ -9,7 +9,9 @@ import org.springframework.cache.annotation.EnableCaching;
 public class SimpleServiceBackendApplication {
 
     public static void main(String[] args) {
+
         SpringApplication.run(SimpleServiceBackendApplication.class, args);
+        System.out.println("Hello World!");
     }
 
 }

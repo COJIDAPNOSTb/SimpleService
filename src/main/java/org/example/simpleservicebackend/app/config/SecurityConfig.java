@@ -1,5 +1,6 @@
 package org.example.simpleservicebackend.app.config;
 
+import jakarta.servlet.DispatcherType;
 import org.example.simpleservicebackend.app.security.JwtAuthenticationFilter;
 import org.example.simpleservicebackend.app.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -38,15 +40,16 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         .requestMatchers(
-                                "/auth/login",
-                                "/auth/register",
-                                "/auth/refresh",
-                                "/h2-console/**",
-                                "/actuator/health",
-                                "/actuator/info",
-                                "/actuator/prometheus",
-                                "/actuator/**"
+                                PathPatternRequestMatcher.withDefaults().matcher("/auth/login"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/auth/register"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/auth/refresh"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/error"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/error/**"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/actuator"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/actuator/**")
                         ).permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
