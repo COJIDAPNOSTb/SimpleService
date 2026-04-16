@@ -45,7 +45,8 @@ public class SecurityConfig {
                                 "/h2-console/**",
                                 "/actuator/health",
                                 "/actuator/info",
-                                "/actuator/prometheus"
+                                "/actuator/prometheus",
+                                "/actuator/**"
                         ).permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
