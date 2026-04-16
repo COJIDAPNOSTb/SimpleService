@@ -1,30 +1,17 @@
-FROM bellsoft/liberica-openjre-alpine:21-cds AS layers
+FROM gradle:8.14.3-jdk17-alpine AS build
+WORKDIR /workspace
+
+COPY build.gradle settings.gradle gradlew ./
+COPY gradle gradle
+RUN chmod +x gradlew
+
+COPY src src
+RUN ./gradlew bootJar --no-daemon
+
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /application
-COPY build/libs/*.jar app.jar
-RUN java -Djarmode=tools -jar app.jar extract --layers --destination extracted
 
-FROM bellsoft/liberica-openjre-alpine:21-cds
-VOLUME /tmp
+COPY --from=build /workspace/build/libs/*.jar app.jar
 
-WORKDIR /application
-
-COPY --from=layers /application/extracted/dependencies/ ./
-COPY --from=layers /application/extracted/spring-boot-loader/ ./
-COPY --from=layers /application/extracted/snapshot-dependencies/ ./
-COPY --from=layers /application/extracted/application/ ./
-
-RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar app.jar & exit 0
-
-ENV JAVA_CDS_OPTS="-XX:SharedArchiveFile=app.jsa -Xlog:class+load:file=/tmp/classload.log"
-ENV JAVA_ERROR_FILE_OPTS="-XX:ErrorFile=/tmp/java_error.log"
-ENV JAVA_HEAP_DUMP_OPTS="-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
-ENV JAVA_ON_OUT_OF_MEMORY_OPTS="-XX:+ExitOnOutOfMemoryError"
-ENV JAVA_NATIVE_MEMORY_TRACKING_OPTS="-XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+PrintNMTStatistics"
-
-ENTRYPOINT java \
-    $JAVA_HEAP_DUMP_OPTS \
-    $JAVA_ON_OUT_OF_MEMORY_OPTS \
-    $JAVA_ERROR_FILE_OPTS \
-    $JAVA_NATIVE_MEMORY_TRACKING_OPTS \
-    $JAVA_CDS_OPTS \
-    -jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
