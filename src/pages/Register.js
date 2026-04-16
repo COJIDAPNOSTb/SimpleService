@@ -1,16 +1,23 @@
 import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import "./Auth.css"
+import { register } from "../services/api"
 
 export default function Register() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
   const navigate = useNavigate()
 
-  const handleRegister = () => {
-    localStorage.setItem("user", JSON.stringify({ email, password }))
-    alert("Registered!")
-    navigate("/")
+  const handleRegister = async () => {
+    setError("")
+
+    try {
+      await register({ email, password })
+      navigate("/home", { replace: true })
+    } catch (error) {
+      setError(error.message || "Registration failed")
+    }
   }
 
   return (
@@ -37,6 +44,8 @@ export default function Register() {
         <button className="auth-button" onClick={handleRegister}>
           Sign Up
         </button>
+
+        {error ? <p className="auth-footer">{error}</p> : null}
 
         <p className="auth-footer">
           Already have an account? <Link to="/">Login</Link>

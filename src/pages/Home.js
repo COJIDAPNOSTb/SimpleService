@@ -1,23 +1,51 @@
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import Header from "../components/Header"
 import Footer from "../components/Footer"
 import "./Home.css"
+import { clearAuthSession, getCurrentUser } from "../services/api"
 
 export default function Home() {
+  const [userEmail, setUserEmail] = useState("")
+  const [isLoading, setIsLoading] = useState(true)
   const navigate = useNavigate()
-  const user = JSON.parse(localStorage.getItem("user"))
 
-  const handleLogout = () => {
-    localStorage.removeItem("isAuth")
-    navigate("/")
-  }
+  useEffect(() => {
+    let isMounted = true
+
+    const loadCurrentUser = async () => {
+      try {
+        const data = await getCurrentUser()
+
+        if (isMounted) {
+          setUserEmail(data.email)
+        }
+      } catch {
+        clearAuthSession()
+
+        if (isMounted) {
+          navigate("/", { replace: true })
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadCurrentUser()
+
+    return () => {
+      isMounted = false
+    }
+  }, [navigate])
 
   return (
     <div className="page">
-      <Header />
+      <Header userEmail={userEmail} />
 
       <main className="main">
-        <h1>Coming soon...</h1>
+        <h1>{isLoading ? "Loading..." : `Welcome, ${userEmail || "user"}!`}</h1>
       </main>
 
       <Footer />

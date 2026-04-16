@@ -3,17 +3,16 @@ import { useNavigate } from "react-router-dom"
 import { FaUserCircle } from "react-icons/fa"
 import "./Header.css"
 import logo from "../assets/logo.png"
+import { logout } from "../services/api"
 
-export default function Header() {
+export default function Header({ userEmail }) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef(null)
   const navigate = useNavigate()
 
-  const user = JSON.parse(localStorage.getItem("user"))
-
-  const handleLogout = () => {
-    localStorage.removeItem("isAuth")
-    navigate("/")
+  const handleLogout = async () => {
+    await logout()
+    navigate("/", { replace: true })
   }
 
   useEffect(() => {
@@ -40,10 +39,10 @@ export default function Header() {
 
         {open && (
           <div className="dropdown">
-            <div className="user-info">{user?.email}</div>
+            <div className="user-info">{userEmail}</div>
 
-            <button onClick={() => navigate("/dashboard")}>
-              Profile
+            <button onClick={() => navigate("/home")}>
+              Home
             </button>
 
             <button className="logout" onClick={handleLogout}>
